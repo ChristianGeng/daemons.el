@@ -82,8 +82,14 @@
   "The menu lists every action, with the keys of the daemons list."
   (let ((keys nil))
     ;; Find every plist with a :key, wherever this transient version keeps it.
+    ;; Older: (1 transient-suffix (:key ...)); transient 0.13: (transient-suffix :key ...).
     (cl-labels ((walk (x) (cond ((and (consp x) (keywordp (car x)) (plist-get x :key))
                                  (push (cons (plist-get x :key) (plist-get x :command))
+                                       keys))
+                                ((and (consp x) (symbolp (car x)) (consp (cdr x))
+                                      (keywordp (cadr x)) (plist-get (cdr x) :key))
+                                 (push (cons (plist-get (cdr x) :key)
+                                             (plist-get (cdr x) :command))
                                        keys))
                                 ((vectorp x) (mapc #'walk x))
                                 ((consp x) (mapc #'walk x)))))
